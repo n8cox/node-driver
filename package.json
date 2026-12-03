@@ -22,7 +22,10 @@
     "app": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .\"",
     "app:preview": "npm run build && electron .",
     "dist:mac": "npm run build && electron-builder --mac --dir",
-    "dist:mac:dmg": "npm run build && electron-builder --mac"
+    "dist:mac:dmg": "npm run build && electron-builder --mac",
+    "mutants": "node scripts/mutants.mjs",
+    "ensemble:build": "node scripts/ensemble-build.mjs",
+    "outline:export": "node scripts/outline-export.mjs"
   },
   "dependencies": {
     "react": "^19.1.0",

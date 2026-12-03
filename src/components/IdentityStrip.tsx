@@ -41,7 +41,7 @@ export function IdentityStrip({
 
       <div className="identity-actions">
         <span className="adapter-badge" title="Active data adapter">
-          {adapterKind} adapter
+          {identity?.storage ?? `${adapterKind} adapter`}
         </span>
         <button
           type="button"

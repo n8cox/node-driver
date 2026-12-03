@@ -4,6 +4,7 @@ import { App } from '@/App';
 import { BodyStateLine } from '@/components/BodyStateLine';
 import { DriverNodeRow } from '@/components/DriverNodeRow';
 import { Roster } from '@/components/Roster';
+import { ModelTray } from '@/components/ModelTray';
 import { MAIN_DRIVERS } from '@/adapters/SampleAdapter';
 import { flattenVisibleNodes } from '@/lib/flattenVisibleNodes';
 import { countMainDriving, countDrivingInTree } from '@/lib/rosterSummary';
@@ -343,23 +344,151 @@ describe('App keyboard and integration', () => {
     });
   });
 
-  it('shows empty activity honesty after expanding motor-watchdog', async () => {
-    const { container } = render(<App />);
+  it('shows a model with no nodes honestly when expanded in the tray', async () => {
+    render(<App />);
 
+    // The roster is now the left tray; expanding a model lists its own nodes.
     await waitFor(() => {
       expect(screen.getByText('Watchdog Monitor')).toBeTruthy();
     });
 
-    const watchdogRow = container.querySelector('[data-node-id="motor-watchdog"]') as HTMLElement;
-    fireEvent.click(watchdogRow.querySelector('.expand-btn')!);
-
-    await waitFor(
-      () => {
-        expect(screen.getByText('No activity sub-nodes')).toBeTruthy();
-      },
-      { timeout: 2000 },
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Show nodes of Watchdog Monitor' }),
     );
 
-    expect(document.querySelector('.expand-btn.expand-btn--expanded')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('no nodes')).toBeTruthy(), { timeout: 2000 });
+  });
+
+  it('the tray filters a model\'s nodes out of the node view', async () => {
+    render(<App />);
+    await waitFor(() => expect(screen.getByText('Ensemble priorities')).toBeTruthy());
+
+    const nodeTexts = () =>
+      Array.from(document.querySelectorAll('.outline-text')).map(
+        (n) => (n as HTMLTextAreaElement).value,
+      );
+    expect(nodeTexts()).toContain('The outline is the spine — a strict tree');
+
+    // Claude owns those notes; switching the model off hides them. The tray
+    // loads after the nodes do, so wait for its entry rather than the nodes'.
+    const claudeDot = () =>
+      Array.from(document.querySelectorAll('.tray-dot')).find((b) =>
+        (b as HTMLElement).title.includes('from Claude'),
+      ) as HTMLElement | undefined;
+    await waitFor(() => expect(claudeDot()).toBeTruthy());
+    fireEvent.click(claudeDot()!);
+
+    await waitFor(() =>
+      expect(nodeTexts()).not.toContain('The outline is the spine — a strict tree'),
+    );
+  });
+});
+
+describe('a member that is running but cannot be asked', () => {
+  // Grok Bot is a presence member: the app watches for its process and never
+  // calls it — asking throws "is a presence, not a callable member". It was
+  // reported with state 'ready', the same word as Claude and Grok, so the roster
+  // showed five green dots and three of them could actually answer.
+  const members = [
+    { id: 'claude', label: 'Claude', state: 'ready' as const, detail: '', capabilities: ['chat' as const] },
+    { id: 'grok-bot', label: 'Grok Bot', state: 'present' as const, detail: 'Cloud Agent worker' },
+  ];
+
+  const tray = () => (
+    <ModelTray
+      drivers={[]}
+      loading={false}
+      hidden={new Set()}
+      onToggleHidden={() => {}}
+      counts={new Map()}
+      expandedIds={new Set()}
+      expandingIds={new Set()}
+      expandErrors={new Map()}
+      onToggleExpand={() => {}}
+      collapsed={false}
+      onToggleCollapsed={() => {}}
+      members={members}
+    />
+  );
+
+  it('does not give it the dot that means "can answer"', () => {
+    render(tray());
+    const rows = Array.from(document.querySelectorAll('.tray-member'));
+    const dotOf = (label: string) =>
+      rows
+        .find((r) => r.textContent?.includes(label))
+        ?.querySelector('.tray-member-dot')?.textContent;
+
+    expect(dotOf('Claude')).toBe('●');
+    expect(dotOf('Grok Bot')).not.toBe('●');
+  });
+
+  it('says plainly that it cannot be asked', () => {
+    render(tray());
+    expect(screen.getByText('cannot be asked')).toBeTruthy();
+  });
+});
+
+describe('clicking a member in the roster', () => {
+  // Members in the roster looked clickable but did not filter anything.
+  const members = [
+    { id: 'claude', label: 'Claude', state: 'ready' as const, detail: '', capabilities: ['chat' as const] },
+    { id: 'grok', label: 'Grok', state: 'ready' as const, detail: '', capabilities: ['chat' as const] },
+  ];
+
+  const tray = (hidden: Set<string>, onToggleHidden: (k: string) => void) => (
+    <ModelTray
+      drivers={[]}
+      loading={false}
+      hidden={hidden}
+      onToggleHidden={onToggleHidden}
+      counts={new Map([['claude', 4]])}
+      expandedIds={new Set()}
+      expandingIds={new Set()}
+      expandErrors={new Map()}
+      onToggleExpand={() => {}}
+      collapsed={false}
+      onToggleCollapsed={() => {}}
+      members={members}
+    />
+  );
+
+  it('asks to hide that member’s lines, by the key the outline uses', () => {
+    const seen: string[] = [];
+    render(tray(new Set(), (k) => seen.push(k)));
+
+    const claudeDot = Array.from(document.querySelectorAll('.tray-member'))
+      .find((r) => r.textContent?.includes('Claude'))
+      ?.querySelector('.tray-member-dot-button') as HTMLButtonElement;
+
+    fireEvent.click(claudeDot);
+    expect(seen).toEqual(['claude']);
+  });
+
+  it('says how many lines it would hide, so the control is not a mystery', () => {
+    render(tray(new Set(), () => {}));
+    const claudeDot = Array.from(document.querySelectorAll('.tray-member'))
+      .find((r) => r.textContent?.includes('Claude'))
+      ?.querySelector('.tray-member-dot-button') as HTMLButtonElement;
+
+    expect(claudeDot.getAttribute('title')).toBe('Hide 4 lines from Claude');
+  });
+
+  it('admits when a member has contributed nothing here', () => {
+    render(tray(new Set(), () => {}));
+    const grokDot = Array.from(document.querySelectorAll('.tray-member'))
+      .find((r) => r.textContent?.includes('Grok'))
+      ?.querySelector('.tray-member-dot-button') as HTMLButtonElement;
+
+    expect(grokDot.getAttribute('title')).toBe('Grok has said nothing in this view');
+  });
+
+  it('shows a hidden member as switched off rather than gone', () => {
+    render(tray(new Set(['claude']), () => {}));
+    const row = Array.from(document.querySelectorAll('.tray-member')).find((r) =>
+      r.textContent?.includes('Claude'),
+    )!;
+    expect(row.className).toContain('tray-member-filtered');
+    expect(row.querySelector('.tray-member-dot-button')?.getAttribute('aria-pressed')).toBe('false');
   });
 });

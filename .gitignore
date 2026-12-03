@@ -8,3 +8,14 @@ release/
 coverage/
 *.tsbuildinfo
 build/icon.iconset/
+
+# QA artefacts and stray captures. These are screenshots of a real desktop and
+# extracted app bundles from a real machine; this repository is PUBLIC, and a
+# `git add -A` swept 129 of them into a commit describing a one-line fix. They
+# are working material, never source.
+.assay-qa/
+*.png
+!build/**/*.png
+*.claude-draft.md
+# The packaged preload belongs in electron/, not at the root.
+/preload.cjs

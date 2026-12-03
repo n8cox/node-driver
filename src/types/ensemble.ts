@@ -27,6 +27,8 @@ export interface EnsembleIdentity {
   id: string;
   name: string;
   description?: string;
+  /** Where the nodes live, when that is not the adapter's demo data. */
+  storage?: string;
 }
 
 /** Which adapter backs the UI. */

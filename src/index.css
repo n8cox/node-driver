@@ -672,3 +672,516 @@ html.electron.platform-darwin .main {
 .footer-sep {
   color: var(--border);
 }
+
+/* ── Projection tabs — outline and roster are views of one node space ────── */
+.projection-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line, #2a2a2a);
+  background: var(--panel, #141414);
+}
+
+.projection-tab {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--dim, #888);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 10px;
+}
+
+.projection-tab:hover { color: var(--fg, #ddd); }
+
+.projection-tab-active {
+  background: var(--raise, #1e1e1e);
+  border-color: var(--line, #2a2a2a);
+  color: var(--fg, #ddd);
+}
+
+.projection-hint {
+  color: var(--dim, #777);
+  font-size: 11px;
+  margin-left: auto;
+}
+
+/* ── Outline projection ──────────────────────────────────────────────────── */
+.outline { padding: 6px 0 24px; }
+
+.outline-empty {
+  color: var(--dim, #777);
+  font-size: 12px;
+  padding: 16px 18px;
+}
+
+.outline-dropped {
+  background: #2a1e0e;
+  border-left: 2px solid #b8860b;
+  color: #d9b06a;
+  font-size: 11px;
+  margin: 4px 12px;
+  padding: 6px 10px;
+}
+
+.outline-row {
+  align-items: flex-start;
+  border-left: 1px solid transparent;
+  display: flex;
+  gap: 4px;
+  padding: 1px 12px 1px 8px;
+}
+
+.outline-row-focused {
+  background: var(--raise, #191919);
+  border-left-color: var(--accent, #c8901e);
+}
+
+.outline-chevron {
+  background: none;
+  border: none;
+  color: var(--dim, #666);
+  cursor: pointer;
+  font-size: 10px;
+  line-height: 20px;
+  padding: 0;
+  width: 14px;
+}
+
+.outline-chevron:disabled { cursor: default; opacity: 0; }
+
+.outline-bullet {
+  color: var(--dim, #7a7a7a);
+  font-size: 11px;
+  line-height: 20px;
+  width: 14px;
+}
+
+.outline-text {
+  background: transparent;
+  border: none;
+  color: var(--fg, #dcdcdc);
+  flex: 1;
+  /* Grow to fit the text. A one-row box with overflow hidden cut every long
+     node off mid-sentence, and most model answers are long. */
+  field-sizing: content;
+  font: inherit;
+  line-height: 20px;
+  min-width: 0;
+  outline: none;
+  overflow: hidden;
+  padding: 0;
+  resize: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.outline-author {
+  color: var(--dim, #555);
+  font-size: 10px;
+  line-height: 20px;
+  padding-left: 8px;
+}
+
+/* Only a voice reads as a participant; tests and notes step back. */
+.outline-author--voice { color: var(--text-muted); font-weight: 600; }
+.outline-author--tests,
+.outline-author--notes { color: var(--text-dim); font-style: italic; }
+
+/* ── Outline toolbar: search, undo/redo, liveness ────────────────────────── */
+.outline-pane { display: flex; flex-direction: column; min-height: 0; }
+
+.outline-bar {
+  align-items: center;
+  background: var(--panel, #121212);
+  border-bottom: 1px solid var(--line, #222);
+  display: flex;
+  gap: 8px;
+  padding: 5px 12px;
+  /* The scroll container is the page body, so without this the search box and
+     undo controls scroll away — unusable on a 2,989-line outline. */
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.outline-search {
+  background: var(--raise, #161616);
+  border: 1px solid var(--line, #2a2a2a);
+  border-radius: 4px;
+  color: var(--fg, #ddd);
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 8px;
+  width: 260px;
+}
+
+.outline-search:focus { border-color: var(--accent, #c8901e); outline: none; }
+
+.outline-count { color: var(--dim, #888); font-size: 11px; }
+
+.outline-bar-actions {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.outline-bar-actions button {
+  background: transparent;
+  border: 1px solid var(--line, #2a2a2a);
+  border-radius: 4px;
+  color: var(--dim, #999);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  padding: 2px 8px;
+}
+
+.outline-bar-actions button:hover:not(:disabled) { color: var(--fg, #ddd); }
+.outline-bar-actions button:disabled { cursor: default; opacity: 0.35; }
+
+.outline-live {
+  border: 1px solid transparent;
+  color: var(--dim, #666);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  text-transform: uppercase;
+}
+
+.outline-live-on { color: #6fae6f; }
+
+/* ── Zoom trail ──────────────────────────────────────────────────────────── */
+.outline-trail {
+  align-items: center;
+  background: var(--panel, #121212);
+  border-bottom: 1px solid var(--line, #222);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11px;
+  padding: 4px 12px;
+  position: sticky;
+  top: 35px;
+  z-index: 4;
+}
+
+.outline-trail button {
+  background: none;
+  border: none;
+  color: var(--dim, #8a8a8a);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+.outline-trail button:hover { color: var(--fg, #ddd); text-decoration: underline; }
+.outline-trail button::after { content: ' ›'; color: var(--dim, #555); }
+.outline-trail-here { color: var(--fg, #ddd); }
+.outline-trail-hint { color: var(--dim, #555); margin-left: auto; }
+
+/* ── Rows ────────────────────────────────────────────────────────────────── */
+.outline-row-match { background: rgba(200, 144, 30, 0.07); }
+
+button.outline-bullet {
+  background: none;
+  border: none;
+  color: var(--dim, #7a7a7a);
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 20px;
+  padding: 0;
+  width: 14px;
+}
+
+button.outline-bullet:hover { color: var(--accent, #c8901e); }
+
+.adapter-badge-fallback { color: #d9b06a; }
+
+/* ── Workspace: model tray on the left, nodes on the right ───────────────── */
+.workspace {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace .main { flex: 1 1 0; overflow: auto; min-width: 0; }
+
+.tray {
+  background: var(--panel, #101010);
+  border-right: 1px solid var(--line, #222);
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 210px;
+  overflow-y: auto;
+  padding: 8px 0 12px;
+  position: relative;
+}
+
+.tray-collapsed { flex-basis: 26px; }
+
+.tray-handle {
+  align-self: flex-end;
+  background: none;
+  border: none;
+  color: var(--dim, #666);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 2px 8px;
+}
+
+.tray-handle:hover { color: var(--fg, #ddd); }
+
+.tray-title {
+  color: var(--dim, #777);
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  padding: 2px 12px 8px;
+  text-transform: uppercase;
+}
+
+/* A second section needs air above it, or its heading reads as a member. */
+.tray-list + .tray-title { margin-top: 14px; }
+
+.tray-empty { color: var(--dim, #666); font-size: 12px; padding: 4px 12px; }
+
+.tray-list { list-style: none; margin: 0; padding: 0; }
+
+.tray-item {
+  align-items: center;
+  background: none;
+  border: none;
+  color: var(--fg, #cfcfcf);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 13px;
+  gap: 7px;
+  padding: 6px 12px;
+  text-align: left;
+  width: 100%;
+}
+
+.tray-item:hover { background: var(--raise, #191919); }
+.tray-item-off { color: var(--dim, #5c5c5c); }
+.tray-eye { color: var(--accent, #c8901e); font-size: 9px; }
+.tray-item-off .tray-eye { color: var(--dim, #4a4a4a); }
+.tray-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tray-count { color: var(--dim, #6d6d6d); font-size: 11px; }
+
+.tray-driving {
+  background: rgba(200, 144, 30, 0.16);
+  border-radius: 3px;
+  color: var(--accent, #c8901e);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  padding: 1px 5px;
+  text-transform: uppercase;
+}
+
+/* ── Bigger nodes: readable, and easy to click through a list of priorities ── */
+.outline-row { padding: 4px 14px 4px 10px; }
+.outline-text { font-size: 15px; line-height: 26px; }
+.outline-chevron { font-size: 12px; line-height: 26px; width: 18px; }
+button.outline-bullet { font-size: 14px; line-height: 26px; width: 20px; }
+.outline-author { font-size: 11px; line-height: 26px; }
+
+.tray-entry { display: block; }
+.tray-item { align-items: center; display: flex; gap: 6px; padding: 6px 10px; }
+.tray-expand, .tray-dot {
+  background: none; border: none; cursor: pointer; font: inherit; padding: 0;
+}
+.tray-expand { color: var(--dim, #6a6a6a); font-size: 10px; width: 12px; }
+.tray-expand:hover { color: var(--fg, #ddd); }
+.tray-dot { color: var(--accent, #c8901e); font-size: 9px; width: 12px; }
+.tray-item-off .tray-dot { color: var(--dim, #4a4a4a); }
+.tray-children { list-style: none; margin: 0 0 4px; padding: 0 0 0 30px; }
+.tray-child {
+  border-left: 1px solid var(--line, #262626);
+  color: var(--dim, #8a8a8a);
+  font-size: 11px;
+  overflow: hidden;
+  padding: 3px 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tray-child-empty { color: var(--dim, #5a5a5a); font-style: italic; }
+.tray-child-error { border-left-color: #7a3a3a; color: #d98a8a; }
+
+/* ── Agent bar: reachability, the send gesture, and the budget ───────────── */
+.agent-bar {
+  align-items: center;
+  background: var(--panel, #121212);
+  border-bottom: 1px solid var(--line, #222);
+  display: flex;
+  font-size: 11px;
+  gap: 12px;
+  padding: 5px 14px;
+}
+
+.agent-state {
+  color: var(--dim, #777);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.agent-state-on { color: #6fae6f; }
+.agent-hint { color: var(--dim, #666); }
+.agent-budget { color: var(--dim, #9a9a9a); margin-left: auto; }
+
+.agent-notice {
+  align-items: center;
+  background: #2a1e0e;
+  border-left: 2px solid #b8860b;
+  color: #d9b06a;
+  display: flex;
+  font-size: 12px;
+  gap: 10px;
+  padding: 6px 14px;
+}
+
+.agent-notice button {
+  background: none;
+  border: 1px solid #6b5220;
+  border-radius: 3px;
+  color: #d9b06a;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  margin-left: auto;
+  padding: 1px 8px;
+}
+
+.outline-asking {
+  color: var(--accent, #c8901e);
+  font-size: 11px;
+  line-height: 26px;
+  padding-left: 8px;
+}
+
+/* ── Start a top-level node ──────────────────────────────────────────────── */
+.new-node {
+  align-items: center;
+  border-bottom: 1px solid var(--line, #1e1e1e);
+  display: flex;
+  gap: 8px;
+  padding: 7px 14px;
+}
+
+.new-node-plus { color: var(--accent, #c8901e); font-size: 15px; line-height: 1; }
+
+.new-node-input {
+  background: transparent;
+  border: none;
+  color: var(--fg, #dcdcdc);
+  flex: 1;
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+  padding: 2px 0;
+}
+
+.new-node-input::placeholder { color: var(--dim, #5a5a5a); }
+
+/* ── Ensemble members and their reachability ─────────────────────────────── */
+.tray-member {
+  align-items: center;
+  display: flex;
+  font-size: 13px;
+  gap: 7px;
+  padding: 5px 12px;
+}
+
+.tray-member-dot { font-size: 9px; width: 12px; }
+.tray-member-ready .tray-member-dot { color: #6fae6f; }
+.tray-member-blocked .tray-member-dot { color: #c05a5a; }
+.tray-member-unknown .tray-member-dot { color: var(--dim, #777); }
+.tray-member-blocked .tray-name { color: var(--dim, #7a7a7a); }
+
+.tray-member-state {
+  color: var(--dim, #666);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  /* The state must give way, not the NAME. "running · cannot be asked" is
+     longer than any capability list, and with nothing telling it to shrink it
+     took the row and crushed "Grok Bot" to "G" and "Cloud Agent worker" to "C."
+     — a member reduced to one letter by the label explaining it. Caught by
+     looking at the window, not by any test. */
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Never smaller than a readable name. */
+.tray-member-id { display: flex; flex: 1 0 6.5rem; flex-direction: column; min-width: 0; }
+.tray-member-model {
+  color: var(--dim, #6a6a6a);
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tray-member-warn {
+  background: rgba(192, 90, 90, 0.15);
+  border-radius: 3px;
+  color: #c98080;
+  font-size: 9px;
+  padding: 1px 4px;
+}
+
+/* A node that carries a picture shows it, rather than a path to it. */
+.outline-image {
+  border: 1px solid var(--line, #262626);
+  border-radius: 4px;
+  display: block;
+  margin: 4px 0 4px 8px;
+  max-height: 320px;
+  max-width: 320px;
+}
+
+/* The work target is a choice, so it looks like one. */
+.workspace-picker {
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+/* The author chip is a control when there is something behind it. */
+.outline-author-button {
+  font: inherit;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.outline-author-button:hover {
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* A member whose lines are hidden reads as switched off, not missing. */
+.tray-member-filtered .tray-name { color: var(--text-dim); }
+.tray-member-dot-button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  width: 12px;
+  cursor: pointer;
+}

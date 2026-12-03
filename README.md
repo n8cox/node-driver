@@ -1,10 +1,12 @@
 # Node Driver
 
-Standalone primary working interface for **Machine Intelligence Ensembles**.
+An outliner where you and several AI models work in the same document.
 
-Public OSS product surface — pairs later with [Shared H](./ARCHITECTURE.md#shared-h-seam-not-implemented) (documented seam only; not built in v1).
+You write nested bullets. Put the cursor on one and press **⌘Enter**. Every model you have installed answers it. One of them drafts a single plain sentence from all the answers, and the others approve it or offer better wording. What lands under your bullet is that one sentence, with each model's own answer folded underneath it. Every line says who wrote it, so you can filter the outline by model and see who said what.
 
-## Quick start (web)
+It is built for **Machine Intelligence Ensembles**: a team of models and people treated as one working group, with the disagreements kept in view.
+
+## Quick start (browser, sample data)
 
 ```bash
 git clone https://github.com/n8cox/node-driver.git
@@ -13,145 +15,82 @@ npm i
 npm run dev
 ```
 
-Open the URL Vite prints (default `http://localhost:5173`). The sample ensemble loads immediately — no API keys, no private paths.
+Open the URL Vite prints (default `http://localhost:5173`). A sample outline and a sample ensemble load at once, with no API keys, no accounts and no network calls. The browser build is a demo, so your edits are not saved.
 
-## Quick start (macOS desktop app)
-
-Build a dockable **`Node Driver.app`** on macOS:
+## The desktop app (macOS)
 
 ```bash
 npm i
 npm run dist:mac
 ```
 
-The app bundle lands at:
+The app lands in `release/mac-arm64/Node Driver.app` (Apple Silicon) or `release/mac/Node Driver.app` (Intel). Drag it into Applications. The build is unsigned, so the first time you open it, right-click it and choose **Open**, then **Open** again.
 
-```
-release/mac-arm64/Node Driver.app   # Apple Silicon
-release/mac/Node Driver.app         # Intel (when built on Intel Mac)
-```
+On the desktop the outline is **yours and it lasts**:
+- It is saved on your Mac (`~/Library/Application Support/node-driver/outline.json`) and survives restarts.
+- If a script or another window writes to the outline, the app picks up the change live.
 
-**Install:** drag `Node Driver.app` into **Applications**.
+The ensemble is **whoever is installed on this Mac**, found at launch:
 
-**First open (unsigned build):** macOS Gatekeeper blocks apps that are not signed with a Developer ID. Right-click `Node Driver.app` → **Open** → **Open** in the dialog. You only need to do this once; after that, double-click works normally. To ship signed builds, add a Developer ID certificate to electron-builder (not configured in this OSS repo).
+| Member | Found when | Notes |
+|---|---|---|
+| Local models | [Ollama](https://ollama.com) is running | Every pulled model is a member. Two names for the same weights count once. |
+| Claude | the `claude` CLI is installed and logged in | Runs on your login, isolated from your own Claude Code settings and hooks. |
+| Grok | the Cursor `agent` CLI is installed and logged in | Pinned to a Grok model, so the name is a fact about who answered. |
+| Image | a local image server is running | **⌘I** draws a node. |
 
-**Pin to Dock:** open the app once from Applications, then right-click its Dock icon → **Options → Keep in Dock**. One click launches Node Driver in a native window (not a browser tab, not Terminal).
+Nothing here spends money per call, because every member is a local model or a subscription you already have. The header counts calls against a session cap, which guards against a runaway loop. If a member can't answer (an expired login, say), the others still do, and both the answer and the banner say who couldn't and why.
 
-During development on macOS, run the UI inside Electron with hot reload:
+## Keys
 
-```bash
-npm run app
-```
+| Key | Does |
+|---|---|
+| **Return** | New line below |
+| **Tab** / **⇧Tab** | Indent / outdent |
+| **Backspace** on an empty line | Delete it and go to the end of the line above |
+| **↑** / **↓** | Move between lines (row by row inside a wrapped line) |
+| **⌥⇧↑** / **⌥⇧↓** | Move the line up or down |
+| **⌘C** / **⌘X** / **⌘V** with no text selected | Copy, cut or paste the whole line with everything under it |
+| **⌘Z** / **⇧⌘Z** | Undo / redo; each pause in typing is its own step |
+| **⌘Enter** | Ask the ensemble: one sentence, with the answers folded underneath |
+| **⇧⌘Enter** | Ask each member separately, side by side |
+| **⌥⌘Enter** | Treat the line as work: a member changes the chosen repository, and a fixed test command checks the change |
+| **⌘I** | Draw the line with the image member |
+| Click a bullet | Advance its status: ○ ◔ ◑ ◕ ● ✓ |
+| Double-click a bullet | Zoom in to that line; **Esc** zooms out |
+| Click an answer's author | Show what each member said |
 
-Preview the production build in Electron without packaging:
+The left rail lists the ensemble members. Click a member's dot to hide or show its lines.
 
-```bash
-npm run app:preview
-```
+## Settings
 
-Optional DMG installer:
+Put these in `.env.local` (git-ignored) before building, or set them in the environment when launching the app.
 
-```bash
-npm run dist:mac:dmg
-```
+| Variable | Default | Use |
+|---|---|---|
+| `VITE_ENSEMBLE_NAME` | `Ensemble` | What the ensemble calls itself when it answers |
+| `VITE_NOTES_AUTHORS` | none | Extra author names shown as dimmed notes, comma-separated |
+| `VITE_MODEL_NAME` | every installed Ollama model | Limit the local members, e.g. `llama3.2:3b` |
+| `NODE_DRIVER_MODEL_URL` | `http://127.0.0.1:11434` | Where Ollama is |
+| `NODE_DRIVER_CLAUDE_MODEL` / `NODE_DRIVER_GROK_MODEL` | CLI default / a pinned Grok | Which model each CLI member runs |
+| `NODE_DRIVER_USER_DATA` | the app's normal profile | Run on a separate outline, e.g. for a demo or testing |
+| `NODE_DRIVER_DEVTOOLS` | off | Open the inspector in `npm run app` |
 
-## What you get
+## Development
 
-- **Full-viewport dark dense tool UI** — identity strip + driver roster
-- **Main drivers by default** — human, hemispheres (Claude/Grok), connections (local models), motors (bots/process)
-- **Lazy expand** — click `▸` or press **Enter** on a focused row to load nested activity sub-nodes
-- **Driving at a glance** — rows with `driving: true` show an amber **driving** badge, row highlight, and count in the identity strip + roster header
-- **Keyboard-first** — **R** or **F5** refresh; **↑↓** move focus between rows; **Enter** expand/collapse activity
-- **Honest states** — skeleton loading rows, empty roster message, error banner with **retry**
-- **Adapter seam** — swap data sources without touching UI code
-- **macOS desktop shell** — Electron app with custom icon, dark title bar, and offline SampleAdapter
+| Command | Does |
+|---|---|
+| `npm run dev` | Browser build with sample data |
+| `npm run app` | Desktop app with hot reload |
+| `npm run app:preview` | Production build in the desktop shell |
+| `npm run dist:mac` | Package `Node Driver.app` |
+| `npm test` | Test suite (vitest) |
+| `npm run mutants` | Break the code on purpose and check that the tests notice |
+| `npm run ensemble:build` | Two members build an app together, turn by turn, into the outline (`--fake` uses stub members) |
+| `npm run outline:export` | Export a section of the outline as indented text with authors |
 
-## Scripts
-
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start Vite dev server (browser) |
-| `npm run build` | Typecheck + production web build |
-| `npm run preview` | Preview production build in browser |
-| `npm test` | Run smoke tests |
-| `npm run app` | Dev: Vite + Electron window with hot reload (macOS) |
-| `npm run app:preview` | Build web UI + open Electron window (no packager) |
-| `npm run dist:mac` | Build + package `Node Driver.app` (macOS only) |
-| `npm run dist:mac:dmg` | Build + package `.app` and `.dmg` (macOS only) |
-| `npm run icon` | Regenerate `build/icon.png` and `build/icon.icns` |
-
-## Desktop app details
-
-| Setting | Value |
-|---------|-------|
-| App name | `Node Driver` |
-| Bundle ID | `com.n8cox.node-driver` |
-| Icon | `build/icon.icns` (source: `build/icon.png`) |
-
-### Rebuilding the app icon
-
-Regenerate PNG + ICNS from the inline SVG in the repo:
-
-```bash
-npm run icon
-```
-
-On macOS without Node dependencies, you can rebuild ICNS from the PNG using Apple's tools (see comments at the top of `scripts/generate-icon.mjs` for the full `sips` + `iconutil` recipe).
-
-### Electron preload
-
-The desktop shell uses a **CommonJS** preload script (`electron/preload.cjs`) with `require('electron')`. Sandboxed preload (required with `contextIsolation` + `sandbox: true`) does not support ESM `import` in `.mjs` files.
-
-## Configuration
-
-Copy `.env.example` to `.env.local` (optional):
-
-```bash
-# Default — demo data, no network
-VITE_ADAPTER=sample
-
-# Stub — throws until you implement the HTTP API (see ARCHITECTURE.md)
-# VITE_ADAPTER=http
-# VITE_HTTP_BASE_URL=http://localhost:8787
-# VITE_HTTP_TOKEN=
-```
-
-## Adapters
-
-| Adapter | Status | Use |
-|---------|--------|-----|
-| `SampleAdapter` | **working** | Default demo ensemble |
-| `HttpAdapter` | **stub** | Remote ensemble API contract |
-
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full adapter interface and Shared H seam.
-
-## Node roles
-
-| Role | Examples | Meaning |
-|------|----------|---------|
-| `human` | Operator | Directs ensemble priorities |
-| `hemisphere` | Claude, Grok | Structured / lateral reasoning |
-| `connection` | Ollama | Local model endpoints |
-| `motor` | n8n, cron bots | Process execution |
-
-Each node shows **name + purpose** on the top line and **body-state** (state, engagement, driving, activity line) below. Nested **activity** sub-nodes (loaded on expand) are indented with a guide rail and an `activity` tag.
-
-## Operator shortcuts
-
-| Key | Action |
-|-----|--------|
-| **R** or **F5** | Refresh ensemble (identity + main drivers) |
-| **↑** / **↓** | Move focus between roster rows |
-| **Enter** | Expand or collapse activity sub-nodes on the focused row |
-| **Tab** | Move focus to the next row or control |
-
-The roster header shows a keyboard hint when drivers are loaded. Driving members are highlighted in the strip and roster so you can scan who is steering in under two seconds.
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the adapter contract and the design rules.
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
-
-## Related
-
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — design laws, adapter contract, Shared H seam
-- [Pulse Board](https://github.com/n8cox/pulse-board) — MI build-lab exercise (0→ship status board); pointer at [`examples/pulse-board/`](./examples/pulse-board/)
+MIT. See [LICENSE](./LICENSE).
