@@ -1,6 +1,8 @@
 # Node Driver
 
-An outliner where you and several AI models work in the same document.
+**An AI ensemble output manager.** Ask several AI models one question, get one agreed sentence, and keep every answer, credited to the model that gave it.
+
+It works as an outline that you and the models share. **[Try the browser demo →](https://n8cox.github.io/node-driver-demo/)**
 
 You write nested bullets. Put the cursor on one and press **⌘Enter**. Every model you have installed answers it. One of them drafts a single plain sentence from all the answers, and the others approve it or offer better wording. What lands under your bullet is that one sentence, with each model's own answer folded underneath it. Every line says who wrote it, so you can filter the outline by model and see who said what.
 

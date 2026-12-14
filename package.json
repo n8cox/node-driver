@@ -1,7 +1,7 @@
 {
   "name": "node-driver",
   "version": "0.1.0",
-  "description": "Standalone primary working interface for Machine Intelligence Ensembles",
+  "description": "AI ensemble output manager: ask several AI models one question, get one agreed sentence, keep every answer",
   "type": "module",
   "license": "MIT",
   "main": "electron/main.mjs",
